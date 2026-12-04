@@ -1,4 +1,7 @@
 package com.example.trinaldi.data.model
 
-class PhotoModel {
-}
+data class PhotoModel(
+    val id: String,
+    val author: String,
+    val download_url: String
+)
