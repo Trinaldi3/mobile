@@ -3,21 +3,25 @@ package com.example.trinaldi.Home
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.trinaldi.Home.pertemuan_10.TenthActivity
+import com.example.trinaldi.Home.pertemuan_11.EleventhActivity
 import com.example.trinaldi.Home.pertemuan_4.FourthActivity
 import com.example.trinaldi.Home.pertemuan_5.FifthActivity
 import com.example.trinaldi.Home.pertemuan_7.SeventhActivity
-// Tambahkan import ini di bagian atas HomeFragment.kt
-import com.example.trinaldi.Home.pertemuan_11.EleventhActivity
-import com.example.trinaldi.R
+import com.example.trinaldi.Home.photo.PhotoAdapter
+import com.example.trinaldi.data.api.CatFactApiClient
+import com.example.trinaldi.data.api.PhotoApiClient
 import com.example.trinaldi.databinding.FragmentHomeBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
@@ -26,18 +30,20 @@ class HomeFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
+    ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbar)
         (requireActivity() as AppCompatActivity).supportActionBar?.apply {
             title = "Home"
         }
-        val sharedPref =requireContext().getSharedPreferences("user_pref", MODE_PRIVATE)
+
+        val sharedPref = requireContext().getSharedPreferences("user_pref", MODE_PRIVATE)
         val username = sharedPref.getString("username", "User")
         binding.tvWelcome.text = "Selamat Datang, $username!"
 
@@ -49,7 +55,6 @@ class HomeFragment : Fragment() {
             startActivity(i)
         }
 
-        // Perbaikan typo penulisan ID tombol
         binding.btnToFifth.setOnClickListener {
             val i = Intent(requireActivity(), FifthActivity::class.java)
             startActivity(i)
@@ -73,7 +78,6 @@ class HomeFragment : Fragment() {
                 .show()
         }
 
-        // Perbaikan typo penulisan ID tombol
         binding.btnToSeventh.setOnClickListener {
             val i = Intent(requireContext(), SeventhActivity::class.java)
             startActivity(i)
@@ -89,10 +93,49 @@ class HomeFragment : Fragment() {
             startActivity(i)
         }
 
+        // Memuat data Cat Fact saat pertama dibuka dan saat tombol Refresh diklik
+        loadCatFact()
+        loadPhoto()
+        binding.btnRefresh.setOnClickListener {
+            loadCatFact()
+        }
     }
+
+    private fun loadCatFact() {
+        binding.tvCatFact.text = "Loading cat fact..."
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = CatFactApiClient.apiService.getCatFact()
+                _binding?.tvCatFact?.text = "\"${response.fact}\""
+            } catch (e: Exception) {
+                _binding?.tvCatFact?.text = "Gagal mengambil fakta kucing."
+            }
+        }}
+        private fun loadPhoto() {
+            lifecycleScope.launch {
+                try {
+                    val photos = PhotoApiClient.apiService.getPhotos()
+                    val adapter = PhotoAdapter(photos)
+                    binding.rvGallery.adapter = adapter
+
+                    /** List Tampil Vertical*/
+//                    binding.rvGallery.layoutManager = LinearLayoutManager(requireContext())
+
+                    /** List Tampil Horizontal */
+                    binding.rvGallery.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+                    /** List Tampil Grid */
+                    //binding.rvGallery.layoutManager = GridLayoutManager(requireContext(),2)
+
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Gagal memuat gambar", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
-
-    }
+}
