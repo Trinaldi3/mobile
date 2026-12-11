@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.trinaldi.Home.pertemuan_10.TenthActivity
 import com.example.trinaldi.Home.pertemuan_11.EleventhActivity
+import com.example.trinaldi.Home.pertemuan_13.ThirteenthActivity
 import com.example.trinaldi.Home.pertemuan_4.FourthActivity
 import com.example.trinaldi.Home.pertemuan_5.FifthActivity
 import com.example.trinaldi.Home.pertemuan_7.SeventhActivity
@@ -93,6 +94,11 @@ class HomeFragment : Fragment() {
             startActivity(i)
         }
 
+        binding.btnToThirteenth.setOnClickListener {
+            val i = Intent(requireContext(), ThirteenthActivity::class.java)
+            startActivity(i)
+        }
+
         // Memuat data Cat Fact saat pertama dibuka dan saat tombol Refresh diklik
         loadCatFact()
         loadPhoto()
@@ -110,29 +116,30 @@ class HomeFragment : Fragment() {
             } catch (e: Exception) {
                 _binding?.tvCatFact?.text = "Gagal mengambil fakta kucing."
             }
-        }}
-        private fun loadPhoto() {
-            lifecycleScope.launch {
-                try {
-                    val photos = PhotoApiClient.apiService.getPhotos()
-                    val adapter = PhotoAdapter(photos)
-                    binding.rvGallery.adapter = adapter
+        }
+    }
 
-                    /** List Tampil Vertical*/
-//                    binding.rvGallery.layoutManager = LinearLayoutManager(requireContext())
+    private fun loadPhoto() {
+        lifecycleScope.launch {
+            try {
+                val photos = PhotoApiClient.apiService.getPhotos()
+                val adapter = PhotoAdapter(photos)
+                binding.rvGallery.adapter = adapter
 
-                    /** List Tampil Horizontal */
-                    binding.rvGallery.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+                /** List Tampil Vertical*/
+//                binding.rvGallery.layoutManager = LinearLayoutManager(requireContext())
 
-                    /** List Tampil Grid */
-                    //binding.rvGallery.layoutManager = GridLayoutManager(requireContext(),2)
+                /** List Tampil Horizontal */
+                binding.rvGallery.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-                } catch (e: Exception) {
-                    Toast.makeText(requireContext(), "Gagal memuat gambar", Toast.LENGTH_SHORT).show()
-                }
+                /** List Tampil Grid */
+                //binding.rvGallery.layoutManager = GridLayoutManager(requireContext(),2)
+
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal memuat gambar", Toast.LENGTH_SHORT).show()
             }
         }
-
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()
